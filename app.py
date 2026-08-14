@@ -249,7 +249,11 @@ def dashboard(request: Request):
             SELECT
                 COUNT(*) AS total,
                 SUM(success) AS successful,
-                AVG(response_time_ms) AS average_response_time
+                AVG(
+                    CASE
+                        WHEN success = 1 THEN response_time_ms
+                    END
+                ) AS average_response_time
             FROM checks
             WHERE monitor_id = ?
             """,
