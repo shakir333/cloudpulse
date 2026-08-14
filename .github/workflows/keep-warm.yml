@@ -1,0 +1,21 @@
+name: Keep NBA Stats Analyzer Warm
+
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+
+  workflow_dispatch:
+
+jobs:
+  keep-warm:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check NBA health endpoint
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 30 \
+            https://nba-stat-analyzers.onrender.com/health

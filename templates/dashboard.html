@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudPulse Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <div>
+                <h1>CloudPulse</h1>
+                <p>Production health monitoring</p>
+            </div>
+        </header>
+
+        {% for item in monitors %}
+
+        <section class="monitor-card">
+
+            <div class="monitor-header">
+
+                <div>
+                    <h2>{{ item.monitor.name }}</h2>
+                    <p class="url">{{ item.monitor.url }}</p>
+                </div>
+
+                <span class="status {{ item.status.status }}">
+                    {{ item.status.status }}
+                </span>
+
+            </div>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <span class="metric-label">Uptime</span>
+
+                    <strong>
+                        {% if item.uptime is not none %}
+                            {{ item.uptime }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-label">Average Response</span>
+
+                    <strong>
+                        {% if item.average_response_time is not none %}
+                            {{ item.average_response_time }} ms
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-label">
+                        Consecutive Failures
+                    </span>
+
+                    <strong>
+                        {{ item.status.consecutive_failures }}
+                        /
+                        {{ item.status.failure_threshold }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <h3>Recent Checks</h3>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>HTTP</th>
+                            <th>Response Time</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for check in item.recent_checks %}
+
+                        <tr>
+
+                            <td>{{ check.timestamp }}</td>
+
+                            <td>
+                                {% if check.success %}
+                                    <span class="check-success">
+                                        Success
+                                    </span>
+                                {% else %}
+                                    <span class="check-failure">
+                                        Failure
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ check.status_code or "—" }}
+                            </td>
+
+                            <td>
+                                {{ check.response_time_ms }} ms
+                            </td>
+
+                            <td>
+                                {{ check.error_type or "—" }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>
